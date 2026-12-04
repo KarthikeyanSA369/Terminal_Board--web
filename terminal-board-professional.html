@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
+<title>TERMINAL BOARD — Windows System Monitoring & Diagnostics</title>
+<meta name="description" content="TERMINAL BOARD is a unified Windows desktop utility for system monitoring, instant file search, live window mirroring, hardware diagnostics and desktop notifications.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b09;--panel:#101713;--green:#b5ff75;--text:#f3f7f2;--muted:#89958c;--line:rgba(255,255,255,.09)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:17px;scroll-behavior:smooth;scroll-padding-top:85px;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0}
+body{background:var(--bg);color:var(--text);font-family:Manrope,sans-serif;overflow-x:hidden;-ms-overflow-style:none;scrollbar-width:none}
+a{color:inherit;text-decoration:none}.mono{font-family:"DM Mono",monospace}
+.background{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.grid-bg{position:absolute;inset:-150px;background-image:linear-gradient(rgba(181,255,117,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(181,255,117,.035) 1px,transparent 1px);background-size:55px 55px;will-change:transform}
+.glow{position:absolute;width:450px;height:450px;border-radius:50%;background:#b5ff75;filter:blur(130px);opacity:.10;will-change:transform}
+.glow.one{top:5%;left:-220px}.glow.two{top:55%;right:-230px;background:#49c69c}
+nav{position:fixed;top:0;left:0;width:100%;height:76px;z-index:100;padding:0 8%;display:flex;justify-content:space-between;align-items:center;background:rgba(8,11,9,.86);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);transition:height .3s,background .3s}
+nav.scrolled{height:64px;background:rgba(8,11,9,.97)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:1px;font-size:16px;white-space:nowrap}
+.brand .nav-logo{width:38px;height:38px;object-fit:contain;border-radius:6px}
+.brand span{color:var(--text)}
+.project-title{font-size:clamp(58px,7vw,94px);line-height:.92;letter-spacing:-5px;margin:25px 0 20px;font-weight:800}
+.project-title span{color:var(--green)}
+.project-subtitle{max-width:610px;color:var(--green);font:600 12px/1.9 "DM Mono",monospace;letter-spacing:1.2px;margin:0 0 17px}
+.project-meta{align-items:flex-start;gap:32px}
+.project-meta .meta:last-child{max-width:360px}
+.logo-screen{padding:18px 22px 22px}
+.logo-screen-top,.logo-screen-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font:10px "DM Mono",monospace;color:#a4b09f}
+.logo-stage{min-height:330px;display:flex;align-items:center;justify-content:center;padding:22px 12px}
+.hero-project-logo{display:block;width:100%;height:100%;max-height:390px;aspect-ratio:16/10;object-fit:contain;filter:drop-shadow(0 18px 35px #0008)}
+.logo-screen-footer{border-top:1px solid var(--line);padding-top:16px}
+.brand-logo{width:39px;height:39px;object-fit:contain;border-radius:7px}
+.brand span{color:var(--green)}
+.nav-links{display:flex;gap:28px;font-size:13px;color:#aab5ad}
+.nav-links a{transition:.3s}.nav-links a:hover{color:var(--green)}
+.nav-button,.primary{display:inline-block;background:var(--green);color:#10160c;padding:13px 21px;border-radius:5px;font-size:12px;font-weight:800;transition:.3s}
+.nav-button:hover,.primary:hover{transform:translateY(-4px);box-shadow:0 10px 30px #b5ff7540}
+.hero{min-height:100vh;padding:145px 8% 90px;display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center;position:relative;isolation:isolate}
+.hero-content{position:relative;z-index:2}
+.eyebrow{color:var(--green);font:12px "DM Mono",monospace;letter-spacing:3px}
+.hero h1{font-size:clamp(55px,7.5vw,100px);line-height:.99;letter-spacing:-6px;margin:28px 0}
+.hero h1 span{color:var(--green)}
+.hero-description{max-width:550px;color:var(--muted);font-size:15px;line-height:2.05}
+.actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.secondary{border:1px solid var(--line);padding:13px 21px;border-radius:5px;font-size:12px;transition:.3s}
+.secondary:hover{border-color:var(--green);color:var(--green)}
+.hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:45px}
+.meta small{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}.meta strong{font-size:12px}
+.terminal-wrap{perspective:1100px;position:relative;z-index:1}
+.terminal{background:#0c110e;border:1px solid #344638;border-radius:12px;overflow:hidden;box-shadow:0 30px 100px #000a,0 0 45px #b5ff7510;transform:translate3d(0,var(--ty,0px),0) rotateX(var(--rx,0deg));transform-style:preserve-3d;will-change:transform;transition:border-color .3s}
+.terminal:hover{border-color:var(--green)}
+.terminal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);color:#a4b09f;font:11px "DM Mono",monospace}
+.terminal-heading{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.terminal-logo{width:30px;height:30px;object-fit:contain;border-radius:6px;flex:0 0 auto}
+.terminal-heading span{white-space:nowrap}
+.local-system{white-space:nowrap}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#71806e}
+.terminal-body{padding:25px;color:#aab9ac;font:12px "DM Mono",monospace;line-height:2.05}
+.terminal-title{font-size:19px;color:white;margin-bottom:15px}.green{color:var(--green)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.stat{padding:17px;border:1px solid var(--line);border-radius:6px;background:#141d17}
+.stat small{color:var(--muted);font-size:10px}.stat strong{display:block;font-size:23px;color:var(--green);margin:7px 0}
+.bar{height:4px;background:#27352b;border-radius:5px;overflow:hidden}.bar i{height:100%;display:block;background:var(--green);transition:width 1s}
+.cursor{animation:blink 1s infinite}@keyframes blink{50%{opacity:0}}
+.section{padding:105px 8%;border-top:1px solid var(--line);position:relative}
+.section-head{max-width:660px;margin-bottom:48px}
+.section h2{font-size:clamp(34px,5vw,55px);line-height:1.2;letter-spacing:-2px;margin:18px 0}
+.section-head p,.about-text{color:var(--muted);font-size:14px;line-height:2.05}
+.team-section{background:linear-gradient(180deg,rgba(14,21,16,.96),rgba(8,11,9,.96));overflow:hidden}
+.team-section:before{content:"TEAM";position:absolute;right:-30px;top:15px;font-size:clamp(140px,23vw,280px);font-weight:800;color:rgba(181,255,117,.025);pointer-events:none}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative}
+.member{padding:30px;min-height:180px;border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,#141c16,#0c110e);transition:transform .4s,border-color .4s,box-shadow .4s}
+.member:hover{transform:translateY(-9px) rotateX(2deg);border-color:var(--green);box-shadow:0 20px 50px #0005}
+.avatar{width:49px;height:49px;display:grid;place-items:center;background:#233a25;color:var(--green);border-radius:9px;font-size:24px;font-weight:800;line-height:1}
+.member h3{font-size:16px;margin-top:24px}.member p{font-size:12px;color:var(--muted);margin-top:8px}.member .member-affiliation{color:var(--green);font-size:11px;line-height:1.6;margin-top:12px}.member .member-college{font-size:10px;line-height:1.7;margin-top:6px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.about-panel{padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.about-panel div{padding:17px 0;border-bottom:1px solid var(--line);font-size:13px}.about-panel div:last-child{border:0}
+.about-panel span{color:var(--green);float:right;font:11px "DM Mono",monospace}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{min-height:220px;padding:27px;background:linear-gradient(145deg,#141c16,#0b100d);border:1px solid var(--line);border-radius:9px;transition:.4s;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;width:130px;height:130px;right:-70px;bottom:-70px;background:var(--green);filter:blur(75px);opacity:0;transition:.4s}
+.card:hover{transform:translateY(-8px);border-color:#86c95c}.card:hover:after{opacity:.17}
+.card-icon{font-size:25px;margin:22px 0 15px}.card h3{font-size:16px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:12px;line-height:1.9;position:relative;z-index:1}
+.architecture{padding:38px 22px;border:1px solid var(--line);background:#0d130f;border-radius:10px;text-align:center}
+.arch-row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.arch-box{padding:15px 18px;border:1px solid #526c4c;background:#131d15;color:var(--green);border-radius:6px;font:11px "DM Mono",monospace;transition:.3s}
+.arch-box:hover{background:#203021;transform:scale(1.04)}.arrow{color:var(--green);padding:16px}
+.stack{display:flex;flex-wrap:wrap;gap:11px}
+.stack span{padding:15px 19px;background:var(--panel);border:1px solid var(--line);border-radius:5px;font:12px "DM Mono",monospace;transition:.3s}
+.stack span:hover{border-color:var(--green);color:var(--green);transform:translateY(-4px)}
+
+.screenshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.screenshot-card{display:block;padding:12px;background:linear-gradient(145deg,#141c16,#0b100d);border:1px solid var(--line);border-radius:9px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.screenshot-card:hover{transform:translateY(-6px);border-color:var(--green);box-shadow:0 18px 45px #0007}
+.screenshot-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#080b09;border-radius:5px}
+.screenshot-card span{display:flex;justify-content:space-between;align-items:center;padding:13px 3px 3px;color:#aab5ad;font:11px "DM Mono",monospace;letter-spacing:1px}
+.screenshot-card b{color:var(--green);font-size:16px}
+
+.quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.quality-card{background:var(--panel);border:1px solid var(--line);padding:25px;border-radius:8px}
+.quality-card strong{display:block;font-size:30px;color:var(--green);margin-bottom:10px}
+.quality-card p{color:var(--muted);font-size:12px;line-height:1.8}
+.privacy-panel{padding:34px;background:linear-gradient(130deg,#142016,#0d130f);border:1px solid #344b30;border-radius:10px}
+.privacy-panel h3{font-size:23px;margin:15px 0}.privacy-panel p{color:var(--muted);font-size:13px;line-height:2.05;max-width:800px}
+.cta{margin:55px 8% 90px;padding:70px 30px;text-align:center;border:1px solid #344b30;border-radius:12px;background:radial-gradient(ellipse at center,#263d20,#111812 70%)}
+.cta h2{font-size:clamp(30px,5vw,48px);margin:20px 0 14px}.cta p{color:var(--muted);font-size:13px;margin-bottom:28px}
+footer{padding:28px 8%;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px;color:var(--muted);font-size:11px}
+.reveal{opacity:0;transform:translateY(48px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.show{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-55px);transition:.85s ease}.reveal-left.show{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(55px);transition:.85s ease}.reveal-right.show{opacity:1;transform:translateX(0)}
+.delay-1{transition-delay:.12s}.delay-2{transition-delay:.24s}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:135px}.terminal-wrap{max-width:650px;width:100%;margin:auto}.team,.cards{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr}.nav-links{display:none}}
+@media(max-width:550px){nav{padding:0 5%}.brand{font-size:13px}.brand .nav-logo{width:31px;height:31px}.project-title{font-size:clamp(48px,15vw,70px);letter-spacing:-3px}.project-subtitle{font-size:11px}.project-meta{gap:16px}.logo-stage{min-height:230px;padding:15px 5px}.hero-project-logo{max-height:270px}.logo-screen{padding:14px}.logo-screen-top,.logo-screen-footer{font-size:8px}.nav-button{padding:11px 13px;font-size:10px}.hero{padding:130px 6% 75px}.hero h1{letter-spacing:-4px}.team,.cards,.quality-grid,.screenshot-grid{grid-template-columns:1fr}.section{padding:75px 6%}.hero-meta{gap:18px}.cta{margin:30px 6% 65px}footer{padding:24px 6%}.terminal-body{padding:18px}.terminal-header{font-size:8px;gap:7px;padding:12px 10px}.terminal-logo{width:24px;height:24px}.terminal-heading{gap:6px}.terminal-heading span{font-size:7px}.local-system{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.reveal,.reveal-left,.reveal-right{opacity:1;transform:none}}
+
+/* Only developer-card typography is enlarged */
+.member h3 {
+  font-size:20px !important;
+  line-height:1.4;
+  margin-top:25px;
+}
+.member p {
+  font-size:16px !important;
+  line-height:1.65;
+}
+.member .member-affiliation {
+  font-size:15px !important;
+  line-height:1.7;
+}
+.member .member-college {
+  font-size:14px !important;
+  line-height:1.7;
+}
+
+
+/* LIQUID MORPH HOVER EFFECT — CTA buttons */
+.primary,
+.secondary,
+.nav-button {
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  border-radius:7px;
+  transition:
+    transform .45s cubic-bezier(.2,.8,.2,1),
+    border-radius .45s ease,
+    color .35s ease,
+    box-shadow .35s ease,
+    background .35s ease;
+  z-index:0;
+}
+
+.primary::before,
+.secondary::before,
+.nav-button::before {
+  content:"";
+  position:absolute;
+  inset:-2px;
+  z-index:-1;
+  border-radius:inherit;
+  opacity:0;
+  background:conic-gradient(
+    from 0deg,
+    #00e5ff,
+    #1745ff,
+    #b5ff75,
+    #00a6c7,
+    #1745ff,
+    #00e5ff
+  );
+  transition:opacity .35s ease;
+}
+
+.primary:hover,
+.secondary:hover,
+.nav-button:hover {
+  transform:translateY(-3px) scale(1.015);
+  border-radius:10px;
+  color:#f7fff9;
+  background:#07111b;
+  box-shadow:
+    0 0 12px rgba(0,229,255,.25),
+    0 0 28px rgba(23,69,255,.18);
+}
+
+.primary:hover::before,
+.secondary:hover::before,
+.nav-button:hover::before {
+  opacity:1;
+  animation:liquid-morph-spin 2.2s linear infinite;
+}
+
+@keyframes liquid-morph-spin {
+  to { transform:rotate(360deg); }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .primary,
+  .secondary,
+  .nav-button {
+    transition:none;
+  }
+  .primary:hover,
+  .secondary:hover,
+  .nav-button:hover {
+    transform:none;
+  }
+  .primary:hover::before,
+  .secondary:hover::before,
+  .nav-button:hover::before {
+    animation:none;
+  }
+}
+
+
+/* Professional refinement and accessibility */
+:root {
+  --green: #b5ff75;
+  --text: #f3f7f2;
+  --muted: #a3afa5;
+  --line: rgba(255,255,255,.11);
+}
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+.member {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.role-label {
+  display: inline-flex;
+  margin-top: 18px;
+  color: var(--green);
+  font: 10px/1.5 "DM Mono", monospace;
+  letter-spacing: 1.2px;
+}
+.member h3 { margin-top: 8px !important; }
+.member .member-affiliation,
+.member .member-college { font-size: 13px !important; }
+.profile-link {
+  display: inline-flex;
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--green);
+  font: 11px "DM Mono", monospace;
+}
+.profile-link:hover { text-decoration: underline; }
+.hero-description, .section-head p, .about-text, .card p,
+.quality-card p, .privacy-panel p { color: #aab5ad; }
+.primary, .secondary, .nav-button { min-height: 44px; }
+.screenshot-card:focus-visible { border-color: var(--green); }
+@media (max-width: 550px) {
+  .member { min-height: 0; }
+  .member .member-affiliation,
+  .member .member-college { font-size: 12px !important; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="background">
+  <div class="grid-bg" id="grid"></div>
+  <div class="glow one" id="glowOne"></div>
+  <div class="glow two" id="glowTwo"></div>
+</div>
+
+<nav id="navbar">
+  <a href="#home" class="brand">
+    <img class="nav-logo" src="./Glossy%20Terminal%20Board%20Logo%20(6).png" alt="Terminal Board logo">
+    <span>TERMINAL BOARD</span>
+  </a>
+  <div class="nav-links">
+    <a href="#team">Team</a><a href="#about">Overview</a><a href="#features">Features</a><a href="#screenshots">Screenshots</a><a href="#architecture">Architecture</a>
+  </div>
+  <a class="nav-button" href="#" id="githubNavLink" target="_blank" rel="noopener">VIEW SOURCE ↗</a>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="eyebrow">[ VSB COLLEGE OF ENGINEERING TECHNICAL CAMPUS · COIMBATORE ]</div>
+    <h1 class="project-title">TERMINAL<br><span>BOARD</span></h1>
+    <p class="project-subtitle">A UNIFIED WINDOWS DESKTOP UTILITY FOR MONITORING, FILE SEARCH, WINDOW MIRRORING AND HARDWARE DIAGNOSTICS.</p>
+    <p class="hero-description">A Windows desktop utility that brings system monitoring, instant file search, live window mirroring, hardware diagnostics and desktop notifications into one focused workspace.</p>
+    <div class="actions">
+      <a class="primary" href="https://github.com/KarthikeyanSA369/TERMINAL-BOARD" target="_blank" rel="noopener">EXPLORE PROJECT ↗</a>
+      <a class="secondary" href="#team">MEET THE TEAM ↓</a>
+    </div>
+    <div class="hero-meta project-meta">
+      <div class="meta"><small>PROJECT TYPE</small><strong>Pre-Final Year Project</strong></div>
+      <div class="meta"><small>INSTITUTION</small><strong>VSB College of Engineering Technical Campus, Coimbatore</strong></div>
+    </div>
+  </div>
+
+  <div class="terminal-wrap">
+    <div class="terminal" id="terminal">
+      <div class="terminal-header">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="terminal-heading">
+          <img
+            class="terminal-logo"
+            src="./Glossy%20Terminal%20Board%20Logo%20(6).png"
+            alt="Terminal Board logo"
+          >
+          <span>TERMINAL_BOARD / SYSTEM_MONITOR</span>
+        </div>
+        <span class="green local-system">● LOCAL SYSTEM</span>
+      </div>
+      <div class="terminal-body logo-screen">
+        <div class="logo-screen-top">
+          <span class="green">● PROJECT IDENTITY</span>
+          <span>TERMINAL BOARD / BRAND DISPLAY</span>
+        </div>
+        <div class="logo-stage">
+          <img
+            class="hero-project-logo"
+            src="./Glossy%20Terminal%20Board%20Logo%20(6).png"
+            alt="TERMINAL BOARD project logo"
+          >
+        </div>
+        <div class="logo-screen-footer">
+          <span class="green">✓ HARDWARE ANALYSIS</span>
+          <span class="green">✓ SOFTWARE ANALYSIS</span>
+          <span class="green">✓ NETWORK ANALYSIS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section team-section" id="team">
+  <div class="section-head reveal">
+    <div class="eyebrow">THE PEOPLE BEHIND THE PROJECT</div>
+    <h2>Three minds.<br>One mission.</h2>
+    <p>Designed, engineered and developed as a pre-final year project at VSB College of Engineering Technical Campus, Coimbatore.</p>
+  </div>
+  <div class="team">
+    <article class="member reveal delay-1">
+      <div class="avatar" aria-hidden="true">KS</div>
+      <span class="role-label">PROJECT MAINTAINER</span>
+      <h3>Karthikeyan S A</h3>
+      <p class="member-affiliation">Artificial Intelligence and Data Science</p>
+      <p class="member-college">VSB College of Engineering Technical Campus, Coimbatore</p>
+      <a class="profile-link" href="https://github.com/KarthikeyanSA369" target="_blank" rel="noopener noreferrer" aria-label="Karthikeyan S A on GitHub">GitHub profile ↗</a>
+    </article>
+    <article class="member reveal delay-2">
+      <div class="avatar" aria-hidden="true">MG</div>
+      <span class="role-label">PROJECT CONTRIBUTOR</span>
+      <h3>Mohandass G</h3>
+      <p class="member-affiliation">Artificial Intelligence and Data Science</p>
+      <p class="member-college">VSB College of Engineering Technical Campus, Coimbatore</p>
+      <a class="profile-link" href="https://github.com/mohandass-g" target="_blank" rel="noopener noreferrer" aria-label="Mohandass G on GitHub">GitHub profile ↗</a>
+    </article>
+    <article class="member reveal delay-1">
+      <div class="avatar" aria-hidden="true">JA</div>
+      <span class="role-label">PROJECT CONTRIBUTOR</span>
+      <h3>Jassim A</h3>
+      <p class="member-affiliation">Artificial Intelligence and Data Science</p>
+      <p class="member-college">VSB College of Engineering Technical Campus, Coimbatore</p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="about-grid">
+    <div class="reveal-left">
+      <div class="eyebrow">PROJECT OVERVIEW</div>
+      <h2>Your entire Windows workspace. Reimagined.</h2>
+      <p class="about-text">TERMINAL BOARD is a unified, high-performance Windows desktop utility designed to centralize everyday system operations into a single cohesive interface.<br><br>Power users, developers and system administrators often switch between Task Manager, File Explorer, Windows Settings, file-search tools, screen-mirroring apps and notification dashboards. Terminal Board consolidates these workflows into a lightweight, modular desktop application built with Python and PyWebView.<br><br>Its core philosophy is real measurements, honest telemetry, safe-by-default inspection and local privacy.</p>
+    </div>
+    <div class="about-panel reveal-right">
+      <div>System Monitoring <span>CORE MODULE</span></div>
+      <div>Instant File Search <span>CORE MODULE</span></div>
+      <div>Live Window Mirror <span>CORE MODULE</span></div>
+      <div>Desktop Notifications <span>CORE MODULE</span></div>
+      <div>Hardware Diagnostics <span>CORE MODULE</span></div>
+      <div>Background Email Reporting <span>CORE MODULE</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head reveal">
+    <div class="eyebrow">CORE CAPABILITIES</div>
+    <h2>Powerful tools.<br>One intelligent workspace.</h2>
+    <p>Six integrated capabilities designed for Windows monitoring, search, diagnostics and everyday system control.</p>
+  </div>
+  <div class="cards">
+    <div class="card reveal delay-1"><div class="card-icon">◉</div><h3>System Monitoring</h3><p>CPU aggregate and per-core utilization, physical RAM, pagefile, disk capacity, SMART status and hardware inventory across processor, motherboard, memory, GPU, battery and network adapters.</p></div>
+    <div class="card reveal delay-2"><div class="card-icon">⌕</div><h3>Instant File Search</h3><p>Multithreaded filesystem crawling with os.scandir, SQLite FTS5 full-text indexing, filename and extension filters, size and date ranges, cancellation and search history.</p></div>
+    <div class="card reveal delay-1"><div class="card-icon">▣</div><h3>Live Window Mirror</h3><p>Discovers visible application windows and captures their content using Windows GDI and DWM PrintWindow, with floating previews, pause/resume and resource cleanup.</p></div>
+    <div class="card reveal delay-2"><div class="card-icon">⌁</div><h3>Desktop Notifications</h3><p>Native Windows Action Center toast notifications, configurable CPU/RAM/disk thresholds, deduplication and a persistent local notification history.</p></div>
+    <div class="card reveal delay-1"><div class="card-icon">⌘</div><h3>Hardware Diagnostics</h3><p>RAM integrity checks, non-destructive disk latency profiling, Windows WHEA event correlation and diagnostic reports in JSON, text and HTML.</p></div>
+    <div class="card reveal delay-2"><div class="card-icon">↗</div><h3>Email Reporting & Automation</h3><p>Scheduled daily diagnostic digests using Windows Task Scheduler, with SMTP credentials protected locally through Windows DPAPI.</p></div>
+  </div>
+</section>
+
+
+<section class="section" id="screenshots">
+  <div class="section-head reveal">
+    <div class="eyebrow">PROJECT SCREENSHOTS</div>
+    <h2>A closer look at Terminal Board.</h2>
+    <p>Selected interface screens from the project, showing the application in action.</p>
+  </div>
+  <div class="screenshot-grid">
+    <a class="screenshot-card reveal delay-1" href="./Screenshot%20(1723).png" target="_blank" rel="noopener noreferrer" aria-label="Open system monitoring screenshot">
+      <img src="./Screenshot%20(1723).png" alt="Terminal Board project interface screenshot 1" loading="lazy">
+      <span>PROJECT INTERFACE 01 <b>↗</b></span>
+    </a>
+    <a class="screenshot-card reveal delay-2" href="./Screenshot%20(1724).png" target="_blank" rel="noopener noreferrer" aria-label="Open hardware diagnostics screenshot">
+      <img src="./Screenshot%20(1724).png" alt="Terminal Board project interface screenshot 2" loading="lazy">
+      <span>PROJECT INTERFACE 02 <b>↗</b></span>
+    </a>
+    <a class="screenshot-card reveal delay-1" href="./Screenshot%20(1725).png" target="_blank" rel="noopener noreferrer" aria-label="Open file search screenshot">
+      <img src="./Screenshot%20(1725).png" alt="Terminal Board project interface screenshot 3" loading="lazy">
+      <span>PROJECT INTERFACE 03 <b>↗</b></span>
+    </a>
+    <a class="screenshot-card reveal delay-2" href="./Screenshot%20(1726).png" target="_blank" rel="noopener noreferrer" aria-label="Open application interface screenshot">
+      <img src="./Screenshot%20(1726).png" alt="Terminal Board project interface screenshot 4" loading="lazy">
+      <span>PROJECT INTERFACE 04 <b>↗</b></span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="architecture">
+  <div class="section-head reveal">
+    <div class="eyebrow">SYSTEM ARCHITECTURE</div>
+    <h2>Engineered from the core.</h2>
+    <p>A modular architecture connecting a modern desktop interface to Python services, local storage and native Windows subsystems.</p>
+  </div>
+  <div class="architecture reveal">
+    <div class="arch-row"><div class="arch-box">VANILLA HTML5 / CSS3 / JAVASCRIPT</div></div>
+    <div class="arrow">↓</div>
+    <div class="arch-row"><div class="arch-box">PyWebView 5</div><div class="arch-box">Flask 3 REST API</div></div>
+    <div class="arrow">↓</div>
+    <div class="arch-row"><div class="arch-box">UNIFIED API DISPATCHER</div></div>
+    <div class="arrow">↓</div>
+    <div class="arch-row"><div class="arch-box">MONITORING</div><div class="arch-box">FILE SEARCH</div><div class="arch-box">WINDOW MIRROR</div><div class="arch-box">NOTIFICATIONS</div><div class="arch-box">DIAGNOSTICS</div><div class="arch-box">REPORTING</div></div>
+    <div class="arrow">↓</div>
+    <div class="arch-row"><div class="arch-box">WIN32 / GDI32 / DWM</div><div class="arch-box">WMI / PSUTIL</div><div class="arch-box">SQLITE / FTS5</div><div class="arch-box">WINDOWS DPAPI</div></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head reveal">
+    <div class="eyebrow">TECHNOLOGY STACK</div>
+    <h2>Built with precision.</h2>
+    <p>Python backend engineering, a lightweight web interface and direct Windows system integration.</p>
+  </div>
+  <div class="stack reveal">
+    <span>Python 3.10+</span><span>PyWebView 5.0+</span><span>Flask 3.0+</span><span>Flask-CORS</span><span>HTML5</span><span>CSS3</span><span>Vanilla JavaScript</span><span>SQLite3</span><span>FTS5</span><span>pywin32</span><span>ctypes</span><span>WMI</span><span>psutil</span><span>Pillow</span><span>Pytest 8</span><span>PyInstaller</span><span>Inno Setup</span>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head reveal">
+    <div class="eyebrow">TESTING & QUALITY ASSURANCE</div>
+    <h2>Tested. Verified. Engineered.</h2>
+    <p>The project README documents an automated test suite covering core engines, subsystems and APIs.</p>
+  </div>
+  <div class="quality-grid">
+    <div class="quality-card reveal"><strong>187</strong><p>Automated test cases documented in the repository.</p></div>
+    <div class="quality-card reveal delay-1"><strong>187</strong><p>Tests passed in the documented verification results.</p></div>
+    <div class="quality-card reveal delay-2"><strong>100%</strong><p>Documented test pass rate.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="privacy-panel reveal">
+    <div class="eyebrow">PRIVACY BY DESIGN</div>
+    <h3>Your system data stays yours.</h3>
+    <p>Terminal Board is designed for offline and private operation, with no external cloud dependencies or tracking telemetry. Sensitive credentials are protected using Windows DPAPI. System inspection is read-only by default, and administrative actions such as DNS flushing, process termination and temporary-file cleanup require explicit user confirmation. Where low-level sensors require administrator privileges, the application reports the restriction instead of inventing measurements.</p>
+  </div>
+</section>
+
+<section class="cta reveal">
+  <div class="eyebrow">EXPLORE THE PROJECT</div>
+  <h2>One Center. Every Control.</h2>
+  <p>Explore the source code, technical documentation and development behind Terminal Board.</p>
+  <a class="primary" href="#" id="githubProjectLink" target="_blank" rel="noopener">EXPLORE GITHUB REPOSITORY ↗</a>
+</section>
+
+<footer>
+  <div>© 2026 TERMINAL BOARD · VSB College of Engineering Technical Campus, Coimbatore</div>
+  <div class="mono"><a href="https://github.com/KarthikeyanSA369/TERMINAL-BOARD" target="_blank" rel="noopener noreferrer">GITHUB ↗</a> &nbsp;·&nbsp; ONE CENTER. EVERY CONTROL.</div>
+</footer>
+
+<script>
+// ADD YOUR GITHUB REPOSITORY URL HERE:
+const GITHUB_REPO_URL = "https://github.com/KarthikeyanSA369/TERMINAL-BOARD";
+
+document.getElementById("githubNavLink").href = GITHUB_REPO_URL;
+document.getElementById("githubProjectLink").href = GITHUB_REPO_URL;
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Reveal sections and cards when they enter the viewport */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("show");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+document.querySelectorAll(".reveal,.reveal-left,.reveal-right")
+  .forEach(element => observer.observe(element));
+
+/* Multi-layer parallax */
+const grid = document.getElementById("grid");
+const terminal = document.getElementById("terminal");
+const glowOne = document.getElementById("glowOne");
+const glowTwo = document.getElementById("glowTwo");
+const navbar = document.getElementById("navbar");
+let scheduled = false;
+
+function updateParallax() {
+  const scroll = window.scrollY;
+  navbar.classList.toggle("scrolled", scroll > 40);
+
+  if (!reducedMotion) {
+    grid.style.transform = `translate3d(0,${scroll * 0.16}px,0)`;
+    glowOne.style.transform = `translate3d(0,${scroll * 0.11}px,0)`;
+    glowTwo.style.transform = `translate3d(0,${-scroll * 0.09}px,0)`;
+    terminal.style.setProperty("--ty", Math.min(scroll * 0.12, 70) + "px");
+    terminal.style.setProperty("--rx", Math.min(scroll * 0.006, 4) + "deg");
+  }
+  scheduled = false;
+}
+
+window.addEventListener("scroll", () => {
+  if (!scheduled) {
+    requestAnimationFrame(updateParallax);
+    scheduled = true;
+  }
+}, { passive: true });
+updateParallax();
+
+/* Smooth in-page navigation */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    const target = document.querySelector(link.getAttribute("href"));
+    if (target) {
+      event.preventDefault();
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start"
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
